@@ -1,0 +1,43 @@
+canonical_feature,feature_type,clinical_definition,nacreg_source_columns,kwh_source_columns,consolidation_and_unit_rule,kwh_multiplier,kwh_offset
+age_years,numeric,Age in years,Age (years),Age,direct numeric mapping,1.0,0.0
+cardiovascular_disease,binary,Any cardiovascular disease history,Cardiovascular disease] Relevant clinical history,CVS,binary recoding,,
+chronic_lung_disease,binary,COPD/chronic lung disease,COPD] Relevant clinical history,Chronic Lung disease,binary recoding; unexpected KWH A -> missing,,
+kidney_disease,binary,Chronic kidney disease/kidney disease history,[Kidney disease] Relevant clinical history,CKD,binary recoding; not equivalent to dialysis,,
+chronic_liver_disease,binary,Chronic liver disease,[Liver disease] Relevant clinical history,Chronic Liver Dz,binary recoding,,
+active_malignancy,binary,Active malignancy or malignancy within last year,Neoplasms (active or within the last year)] Relevant clinical history,Active malignancy or within last year,binary recoding,,
+immunosuppression_any,binary,Immunosuppression proxy,Chronic treatment with steroids or other immunosuppressive drugs] Relevant clinical record | HIV positive,Immunosupprsive condition or therapy,any-positive for NACREG steroid/HIV; binary KWH,,
+neurologic_swallow_dysfunction,binary,Neurological/psychiatric condition affecting function or swallow,Neurological or psychiatric disease] Relevant clinical history,Neurological or psychiatric disease affecting function/swallow,binary recoding; definitions should be confirmed,,
+prior_cap_hospitalisation_12m,binary,CAP admission/hospitalisation in previous 12 months,[Hospitalization for CAP in the previous year]Relevant clnical history,Hospitalization for CAP in previous 12 months,binary recoding,,
+smoking_history,binary,Smoking history,"
+History of smoking | 
+History of smoking.1",History of smoking,collapse duplicate NACREG smoking fields using any-positive,,
+alcohol_history,binary,Alcoholism or alcohol history,Alcoholism] Relevant clinical history,Alcohol,binary recoding; local definition should be confirmed,,
+hospice_or_home_care,binary,Hospice/home residence/care risk,[Hospice resident] Risk factors for Healthcare-Associated Pneumonia (HCAP),resident in hospice/home case,binary recoding,,
+hospitalised_2d_previous_90d,binary,Hospitalisation at least 2 days in previous 90 days,[Hospitalization≥ 2 days in the previous 90 days] Risk factors for Healthcare-Associated Pneumonia (HCAP),hospitaliztion >/=2 days in previous 90 days,binary recoding,,
+suspected_aspiration,binary,Documented suspicion of aspiration,[Suspected aspiration] Relevant clinical history,documented suspicion of aspiration,binary recoding,,
+heart_rate,numeric,Heart rate,Heart rate,HR,direct numeric mapping,1.0,0.0
+respiratory_rate,numeric,Respiratory frequency/rate,Respiratory frequency,RR,direct numeric mapping,1.0,0.0
+systolic_bp,numeric,Systolic blood pressure,Systolic pressure,SBP,direct numeric mapping,1.0,0.0
+diastolic_bp,numeric,Diastolic blood pressure,Diastolic pressure,DBP,direct numeric mapping,1.0,0.0
+temperature_c,numeric,Temperature in Celsius,Temperature,Temp,direct numeric mapping; values >60 reviewed as decimal errors,1.0,0.0
+spo2_percent,numeric,Oxygen saturation percentage,[Other] Saturation O2,SpO2 on arrival,KWH 0-1 fraction converted to percent,1.0,0.0
+altered_mental_state,binary,Altered mental state,Altered mental state,Altered mental state,binary recoding,,
+wbc_10e9_l,numeric,Leukocytes/WBC count,Leukocytes value,WBC,direct numeric mapping,1.0,0.0
+segmented_neutrophils_percent,numeric,Segmented neutrophils percentage,Segmented neutrophils value,Neutrophil %,KWH neutrophil % maps better than absolute neutrophil count,1.0,0.0
+hemoglobin_g_dl,numeric,Hemoglobin,Hemoglobin value,Hb,direct numeric mapping,1.0,0.0
+platelets_10e9_l,numeric,Platelet count,Platelet count,Plt,direct numeric mapping,1.0,0.0
+sodium_mmol_l,numeric,Sodium,Sodium count,Na,direct numeric mapping,1.0,0.0
+urea_mg_dl,numeric,Urea in mg/dL-equivalent,Urea value,Urea,KWH mmol/L converted to mg/dL-equivalent by *6.006; confirm whether NACREG is urea or BUN,6.006,0.0
+creatinine_mg_dl,numeric,Creatinine in mg/dL,Creatinine value,Creat,KWH µmol/L converted to mg/dL by /88.4,0.011312217194570135,0.0
+glucose_mg_dl,numeric,Glucose in mg/dL,Glucose value,Glucose,KWH mmol/L converted to mg/dL by *18.018,18.018,0.0
+albumin_g_dl,numeric,Albumin in g/dL,Albumin value,Alb,KWH g/L converted to g/dL by /10,0.1,0.0
+crp_mg_l,numeric,C-reactive protein in mg/L,CRP value,CRP,direct numeric mapping,1.0,0.0
+lactate_mg_dl,numeric,Lactate in mg/dL-equivalent,Lactate value,Lactate,KWH mmol/L converted to mg/dL by *9.009; high missingness,9.009,0.0
+ph,numeric,Arterial/venous pH,pH,ph,direct numeric mapping; extreme pH values reviewed,1.0,0.0
+paco2_mmhg,numeric,PaCO2 in mmHg,PaCO2,paco2,KWH kPa converted to mmHg by *7.50062,7.50062,0.0
+pao2_mmhg,numeric,PaO2 in mmHg,PaO2,pao2,KWH kPa converted to mmHg by *7.50062,7.50062,0.0
+new_infiltrate_cxr,binary,New infiltrate on CXR,New pulmonary infiltrate,new infiltrae on CXR,binary recoding,,
+cavitation,binary,Cavitation on imaging,Cavitation,cavitation,binary recoding,,
+pleural_effusion,binary,Pleural effusion on imaging,Pleural effusion,pleural effusion,binary recoding,,
+pneumococcal_vaccinated,binary,Received pneumococcal vaccine,Received anti-pneumococcal vaccine at any given time,pneumococcal vaccinated,binary recoding; unknowns preserved as missing,,
+influenza_vaccine_12m,binary,Received influenza vaccine in last 12 months,Received flu shot in the last 12 months,Influenza vaccine in past 12 months,binary recoding; unknowns preserved as missing,,

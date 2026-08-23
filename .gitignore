@@ -1,0 +1,47 @@
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Patient-level or source data
+data/*.csv
+data/*.xls
+data/*.xlsx
+data/*.parquet
+data/*.sav
+data/*.dta
+!data/README.md
+
+# Generated outputs
+outputs/*
+!outputs/README.md
+
+# Fitted models and serialized objects
+*.joblib
+*.pkl
+*.pickle
+
+# Common case-level prediction exports
+*case_level*
+*patient_level*
+*predictions*.csv
+
+# LaTeX build files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.run.xml
+*.synctex.gz

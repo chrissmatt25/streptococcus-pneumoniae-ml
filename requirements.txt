@@ -1,0 +1,7 @@
+numpy>=1.26
+pandas>=2.0
+matplotlib>=3.8
+scikit-learn>=1.6,<1.9
+imbalanced-learn>=0.12
+xlrd>=2.0
+jupyterlab>=4.0

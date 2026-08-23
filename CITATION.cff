@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: "Streptococcus pneumoniae CAP prediction and KWH validation"
+message: "If you use this code, please cite the associated manuscript when available."
+type: software
+authors:
+  - family-names: Setiawan
+    given-names: Christopher Matthew
+repository-code: "https://github.com/chrissmatt25/streptococcus-pneumoniae-ml"
+date-released: 2026-08-23
+license: MIT
