@@ -1,184 +1,29 @@
-# Streptococcus pneumoniae CAP prediction and KWH validation
+# Pneumococcal community-acquired pneumonia prediction
 
-This repository contains the code used for my final-year project (FYP) source model and the later local validation work prepared for the manuscript.
+Research code for source-model development in NACREG and cross-cohort predictor alignment. This is a reproducibility review, not clinical software. The 36-input analysis below has no external performance estimate.
 
-The prediction target is **pneumococcal-positive community-acquired pneumonia (CAP)**. The original source model was developed using the NACREG adult CAP dataset. For the manuscript, I rebuilt the model using the 40 predictors that could be aligned between NACREG and Kwong Wah Hospital (KWH), calibrated the source model using NACREG validation data, and then applied the frozen pipeline to the KWH pilot cohort.
+## Reproduce the source audit
 
-**Public repository:** https://github.com/chrissmatt25/streptococcus-pneumoniae-ml
+Use Python 3.12 in an isolated environment. Download the original **Database NACREG 1 v21feb2018.xls** from [Dryad](https://doi.org/10.5061/dryad.r282vk6). Keep it outside the repository. Do not re-save or reorder it. From the repository root:
 
-## Repository structure
-
-```text
-.
-├── notebooks/
-│   ├── 01_fyp_source_model.ipynb
-│   ├── 02_kwh_external_validation.ipynb
-│   └── 03_ablation_study.ipynb
-├── config/
-│   ├── canonical_shared_feature_schema.csv
-│   ├── final_model_settings_and_thresholds.json
-│   └── shared_feature_list.csv
-├── data/
-│   └── README.md
-├── outputs/
-│   └── README.md
-├── results/
-│   ├── strategy_comparison_summary.csv
-│   ├── permutation_importance_nacreg_test.csv
-│   ├── ablation_compact_summary.csv
-│   └── README.md
-├── manuscript/
-│   └── data_availability_statement.tex
-├── docs/
-│   └── VALIDATION_WORKFLOW.md
-├── .gitignore
-├── requirements.txt
-└── README.md
+```sh
+python -m pip install -r requirements-source.txt
+python scripts/reproduce_source.py /path/to/nacreg.xls
+python scripts/check_source.py
 ```
 
-## What each notebook does
+The script verifies the workbook digest and archived split membership. It uses only the public source workbook and the feature names in config/canonical_shared_feature_schema.csv. Local conversion notes in that older file are NOT approved rules for scoring another cohort. No hospital data or credentials are needed. Aggregate outputs go to outputs/source_review/. No fitted models or patient-level outputs are exported.
 
-### `01_fyp_source_model.ipynb`
+## Review protocol
 
-This is a cleaned version of the original FYP workflow. It keeps the original logic for:
+- 2302 episodes. The label indicates pneumococcus in either organism field; absence of evidence is not a confirmed negative. Preserve the original stratified partitions (1610/346/346). Earlier model-family selection used test results, so this is not a pristine external test.
+- Exclude albumin, pH, urea and alcohol history for the revised analysis. The pH transformation is relevant only to the 39-input comparator. Median imputation, scaling and forest fitting occur within each of five grouped training folds. Repeated home-place and case keys are grouped, not assumed to establish person identity.
+- Select depth and leaf size by mean average precision. Fit sigmoid calibration and select the F2 threshold on validation only. Refit variants with the revised forest settings and their own validation threshold, except for the documented-testing subset (no refit) and earlier benchmark (leaf 16). Record exact settings and thresholds in settings.json. All seeds 42.
+- The revised analysis reproduces a questionable temperature rule. There are 98 temperatures of 99 and 73 simultaneous 99 patterns across five vitals. Do not treat the rule as validated. Compare no_temperature, pattern_mask and no_five_vitals. The mask is exploratory; isolated 99s in other fields are not automatically missing. Other measurement scales also require verification.
+- Training-only coverage excludes sodium (804/1610); full-cohort coverage includes it (1160/2302). The latter is descriptive, not training-only selection. The flag model adds indicators for ≥20% missing in training.
+- metrics.csv: nine original evaluations plus three vital-sign stress tests, each with seven metrics, counts and conditional percentile intervals from 2000 unstratified episode resamples. calibration.csv: offset intercept and free-intercept slope. bins.csv, distribution.csv, source.pdf and source.png: source calibration and score distribution. dependence.csv: 50 permutations per input; not causal. coverage.csv counts recorded values, not confirmed valid measurements.
+- Verify counts independently and compare with results/source_review_expected.csv. The checker is a regression test, not independent clinical or statistical sign-off. Do not choose a cleaning rule by test performance.
 
-- construction of the pneumococcal-positive outcome;
-- removal of outcome leakage variables;
-- early predictor selection;
-- preprocessing;
-- stratified 70/15/15 splitting; and
-- source-model training and evaluation.
+## Earlier analyses
 
-The original FYP used a larger predictor set. The manuscript model is rebuilt separately using the 40 predictors shared between NACREG and KWH.
-
-### `02_kwh_external_validation.ipynb`
-
-This is the main notebook for the manuscript validation. It includes:
-
-- the same stratified NACREG 70/15/15 split;
-- a regularised cost-sensitive Random Forest fitted on NACREG training only;
-- sigmoid calibration using NACREG validation only;
-- source threshold selection before KWH evaluation;
-- the primary frozen-source evaluation on all 25 KWH cases;
-- two supplementary local-threshold sensitivity analyses;
-- permutation importance on the held-out NACREG test set using `sklearn.inspection.permutation_importance`; and
-- repeated KWH split checks to show why very small local subsets are unstable.
-
-### `03_ablation_study.ipynb`
-
-This contains the component-removal analyses used during manuscript preparation. It compares the full harmonised pipeline with simpler alternatives, including direct mappings only and removal of source calibration or Random Forest regularisation.
-
-## Data
-
-**No patient-level data are included in this repository.**
-
-The NACREG source dataset is available from Dryad:
-
-- DOI: https://doi.org/10.5061/dryad.r282vk6
-
-The KWH patient-level dataset is not public because it is subject to institutional governance and data-use restrictions.
-
-If you have authorised access to the required files, place them in the `data/` directory. See [`data/README.md`](data/README.md) for the expected filenames.
-
-## Environment
-
-I used Python and scikit-learn. A simple environment can be set up with:
-
-```bash
-python -m venv .venv
-```
-
-Activate it:
-
-```bash
-# macOS / Linux
-source .venv/bin/activate
-
-# Windows
-.venv\Scripts\activate
-```
-
-Then install the packages:
-
-```bash
-pip install -r requirements.txt
-```
-
-Start Jupyter:
-
-```bash
-jupyter lab
-```
-
-## Recommended run order
-
-For the manuscript validation:
-
-1. Put the authorised harmonised NACREG and KWH CSV files in `data/`.
-2. Run `notebooks/02_kwh_external_validation.ipynb` from top to bottom.
-3. Check the aggregate files written to `outputs/`.
-4. Run `notebooks/03_ablation_study.ipynb` only if the component-removal analysis is required.
-
-The original FYP notebook can be run independently if the original NACREG `.xls` file is available.
-
-## Main validation result
-
-The primary KWH analysis does **not** retrain the Random Forest, recalibrate on KWH, or select a new KWH threshold. The source pipeline is fixed first using NACREG and then applied to all 25 KWH cases.
-
-### NACREG held-out test
-
-| n | Positive | ROC-AUC | PR-AUC | Brier score |
-|---:|---:|---:|---:|---:|
-| 346 | 21 | 0.674 | 0.142 | 0.055 |
-
-### KWH primary external evaluation
-
-| n | Positive | ROC-AUC | PR-AUC* | Sensitivity | Specificity | Balanced accuracy |
-|---:|---:|---:|---:|---:|---:|---:|
-| 25 | 15 | 0.860 | 0.878 | 0.600 | 0.800 | 0.700 |
-
-The locked NACREG source threshold was **0.04834**. At this threshold, the KWH confusion matrix was:
-
-- true positives: 9
-- false positives: 2
-- false negatives: 6
-- true negatives: 8
-
-\*The KWH pilot cohort was outcome-enriched. PR-AUC, precision, Brier score, and absolute predicted probabilities should therefore not be interpreted as population-level estimates for routine KWH CAP admissions.
-
-## Final manuscript model settings
-
-The harmonised source model used:
-
-- 40 shared predictors;
-- 300 Random Forest trees;
-- maximum depth 4;
-- minimum samples per split 30;
-- minimum samples per leaf 16;
-- maximum feature fraction 0.75;
-- bootstrap sample fraction 0.70;
-- `balanced_subsample` class weighting; and
-- random seed 42.
-
-Permutation importance was calculated on the held-out NACREG test set using average precision and 50 repeats.
-
-## Component-removal check
-
-The manuscript ablation notebook also reproduces the main component-removal comparison. The full harmonised pipeline used 40 shared predictors. A direct one-to-one mapping subset used 21 predictors. Removing sigmoid calibration did not change discrimination but increased the NACREG test Brier score from 0.055 to 0.143. The unregularised Random Forest had a lower NACREG PR-AUC (0.118) and lower KWH ROC-AUC (0.750) than the final regularised model.
-
-## Reproducibility notes
-
-The main rules I followed are:
-
-1. preprocessing is fitted using NACREG source data, not KWH;
-2. the Random Forest is trained on NACREG training only;
-3. sigmoid calibration is fitted on NACREG validation only;
-4. the source threshold is selected on NACREG validation only;
-5. the NACREG test set is kept held out until the source pipeline is fixed; and
-6. the main KWH result evaluates the frozen source pipeline on all 25 local cases.
-
-The KWH cohort is small and outcome-enriched, so the local results should be treated as a **pilot external evaluation**, not as evidence that the model is ready for clinical deployment.
-
-## Privacy
-
-Raw clinical data, harmonised patient-level data, fitted models, and case-level predictions are intentionally excluded from this repository. The `.gitignore` also blocks common clinical-data and model-output file types from accidental commits.
+Archived notebooks, earlier results, separate environment files, the November audit and older threshold settings document previous model versions. They are not the run path above. Do not attribute any earlier hospital result to the revised model. No clinical threshold, local calibration, population prevalence or deployment readiness is established. Do not upload patient records, restricted documents or identifiers.
